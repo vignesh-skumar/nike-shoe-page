@@ -1,0 +1,46 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this folder is
+
+The Nike Pegasus 43 product page for a 375px-wide phone: a plan (`pegasus-43-page-plan.md`) and a Next.js app (App Router, TypeScript, plain CSS) that builds it. The plan is the spec, so change it first and then the code.
+
+## Commands
+
+- `npm install`, then `npm run dev` serves http://localhost:3000. `.claude/launch.json` starts the same server for the app's preview.
+- `npm run build` makes a production build and `npm run typecheck` runs TypeScript. There is no linter or test suite.
+- Development only: `/?delay=2500` slows the size list to show loading, `/?fail=1` forces the error state, and `/?now=2026-12-11` tests the page after launch.
+
+## How the code maps to the plan
+
+- `data/sizes.json` is a copy of the stock list. `lib/product.ts` reads the name, colorway, price and launch date from it once, and `/api/sizes` serves the sorted list.
+- `app/page.tsx` lays out the parts in plan order. `components/Shop.tsx` is the one client component: it holds the size picker, the fixed Buy bar and the Notify me sheet, because they share the chosen size.
+- Every part's height in `app/globals.css` is the number in the plan, with the sum written in a comment. The two photo parts are the exception: they are 1:1 boxes, so their height follows the width. That keeps the 375px heights exact without overlap at 430px.
+- No photos, ratings, reviews, tech specs or fit note exist yet, so those are labelled placeholders.
+
+## Where things live
+
+- `pegasus-43-page-plan.md`: the page plan.
+- `Nike Pegasus 43 product page plan.docx`: a Word copy of the plan, preceded by the original prompt and the requested changes.
+- A [Google Doc](https://docs.google.com/document/d/1IziaWHJhRSlw8PzHj6O0ZuAPN9Zvn7AVvAvs8IZ92Cg/edit) with the same content as the Word copy.
+- `~/Downloads/Pegasus 43 size and stock list.json` (outside this folder, copied to `data/sizes.json`): the source for sizes, stock status, price, colorway and launch date. It has one record per size, ordered by `display_order`. It has no photos, ratings, reviews, tech specs or fit note, so do not invent them.
+
+The copies do not sync. After editing the markdown, say that the Word file and Google Doc are now out of date.
+
+## Rules the plan must keep
+
+- Part order: hero photo with name, price and rating; size picker with a Buy bar fixed to the bottom; more photos; tech details; reviews.
+- Every part has a set pixel height, a description of what the shopper sees, and a loading state, so late content moves nothing.
+- The hero has a fixed aspect ratio, a placeholder color and the highest loading priority. Lower photos load on scroll.
+- Body text is at least 16px.
+- Size buttons are at least 48 × 48px with 8px gaps.
+- Sold out sizes keep the same size and space and look clearly disabled. Low stock sizes stay tappable with a small label.
+- The Buy bar shows the chosen size before purchase.
+- Selecting a size moves nothing.
+- The plan ends with a table of part heights and the total.
+- The sold out M 10 / W 11.5 has a "Notify me" link, and the fit note sits next to the size grid.
+
+## Changing a height
+
+The same numbers appear in several places. Update all of them: the CSS, the part's heading, its row table, the "Height check" table (including every running total after that part), and the safe-area total written below that table.
