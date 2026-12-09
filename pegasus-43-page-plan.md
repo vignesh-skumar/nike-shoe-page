@@ -21,12 +21,12 @@ Parts, top to bottom: (1) photo carousel with the name, price and rating below i
 
 - Fixed aspect ratio of 1:1 and placeholder color #F5F5F5 on every photo.
 - Swiping sideways moves one photo at a time and snaps in place. With a keyboard, the arrow keys move it once the carousel is focused.
-- A counter such as "1 / 5" sits on the photo at the bottom right, in a pill 32px tall with 16px text. It sits on top of the photo, so the box does not change.
+- A row of 5 small circles (8px wide, 8px apart) sits centered at the bottom of the photo, 12px up. The circle for the current photo is dark and the others are white with a thin outline. They sit on top of the photo, so the box does not change.
 - The side view has the highest loading priority on the page. It is requested immediately and is never lazy loaded.
 - The other 4 photos load as the shopper swipes: a photo starts loading when it is one swipe away.
 - Each photo fits inside the box without cropping the shoe.
 
-**While loading:** a plain #F5F5F5 square with the counter already showing. Photos that have not loaded yet show the same square.
+**While loading:** a plain #F5F5F5 square with the circles already showing. Photos that have not loaded yet show the same square.
 
 ## 1B. Name, price and rating: 160px
 
@@ -114,7 +114,7 @@ Totals: 17 in stock, 5 low stock, 4 sold out.
 **Shopper sees:** a white bar with a thin top border, visible from the moment the page opens.
 
 - 12px padding top and bottom, 16px at the sides.
-- Left (171px wide): the chosen size on line 1 (16px bold), and the price on line 2 ($140.00 in 18px bold, followed by a short gray note when one applies).
+- Left (171px wide): the chosen size on line 1 (16px bold), and the price on line 2 ($140.00 in 18px bold, followed by a short note when one applies: "Low stock" in the same orange-red as the dot, or "Sold out" in gray).
 - 12px gap.
 - Right: the button, 160px wide and 56px tall.
 
@@ -122,7 +122,7 @@ Totals: 17 in stock, 5 low stock, 4 sold out.
 |---|---|---|---|
 | No size chosen | "Select a size" | "$140.00" | "Buy". Tapping it scrolls to the size picker |
 | In stock size chosen | "Size M 8 / W 9.5" | "$140.00" | "Buy" |
-| Low stock size chosen | "Size M 9 / W 10.5" | "$140.00 · Low stock" | "Buy" |
+| Low stock size chosen | "Size M 9 / W 10.5" | "$140.00 · Low stock" (note in orange-red) | "Buy" |
 | Sold out size chosen | "Size M 10 / W 11.5" | "$140.00 · Sold out" | "Notify me". Tapping it opens the sign-up sheet |
 | After sign-up for that size | Same | Same | "We'll email you", disabled |
 | Before December 10, no sold out size chosen | "Select a size" or the chosen size | Same as above | "Coming Dec 10", disabled |

@@ -199,7 +199,9 @@ export default function Shop() {
           <div className="h-6 truncate font-bold">{line1}</div>
           <div className="h-6 truncate">
             <b className="text-[18px] font-bold">{formatPrice(first?.price ?? 140)}</b>
-            {note && <span className="text-muted"> · {note}</span>}
+            {note && (
+              <span className={note === "Low stock" ? "text-low" : "text-muted"}> · {note}</span>
+            )}
           </div>
         </div>
         <button type="button" className="h-14 w-40 flex-none cursor-pointer rounded-full bg-ink font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1151ff] disabled:cursor-not-allowed disabled:bg-line disabled:text-[#6f6f6f]" ref={buyBtn} disabled={buyDisabled} onClick={onBuy}>

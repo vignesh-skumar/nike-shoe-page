@@ -38,9 +38,18 @@ export default function Carousel({ slides }: { slides: Slide[] }) {
           </div>
         ))}
       </div>
-      <div className="pointer-events-none absolute right-3 bottom-3 h-8 min-w-16 rounded-full bg-white/90 px-3 text-center text-base/8 tabular-nums" aria-live="polite">
-        {index + 1} / {slides.length}
+      {/* Position dots, centered at the bottom of the photo. They sit on top, so the box does not change. */}
+      <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2" aria-hidden="true">
+        {slides.map((s, i) => (
+          <span
+            key={s.alt}
+            className={`size-2 rounded-full ring-1 ${i === index ? "bg-ink ring-white" : "bg-white ring-black/25"}`}
+          />
+        ))}
       </div>
+      <span className="sr-only" aria-live="polite">
+        Photo {index + 1} of {slides.length}
+      </span>
     </div>
   );
 }
