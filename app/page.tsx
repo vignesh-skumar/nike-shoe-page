@@ -5,11 +5,11 @@ import { formatPrice } from "@/lib/sizes";
 import { product } from "@/lib/product";
 
 const SLIDES = [
-  { label: "Hero photo placeholder (side view)", alt: "Nike Pegasus 43, side view" },
-  { label: "Photo placeholder (top view)", alt: "Nike Pegasus 43, top view" },
-  { label: "Photo placeholder (sole)", alt: "Nike Pegasus 43, sole" },
-  { label: "Photo placeholder (heel)", alt: "Nike Pegasus 43, heel" },
-  { label: "Photo placeholder (on foot)", alt: "Nike Pegasus 43, on foot" },
+  { alt: "Nike Pegasus 43, side view" },
+  { alt: "Nike Pegasus 43, top view" },
+  { alt: "Nike Pegasus 43, sole" },
+  { alt: "Nike Pegasus 43, heel" },
+  { alt: "Nike Pegasus 43, on foot" },
 ];
 
 const SPECS = ["Cushioning", "Upper", "Outsole", "Weight and drop"];
@@ -38,7 +38,8 @@ export default function Page() {
           {SPECS.map((title) => (
             <div className="spec" key={title}>
               <h3>{title}</h3>
-              <p>Placeholder: details to be supplied.</p>
+              <div className="bar" />
+              <div className="bar short" />
             </div>
           ))}
         </div>

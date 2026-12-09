@@ -36,9 +36,7 @@ export default function Reviews() {
             <span aria-hidden="true">☆☆☆☆☆</span> No reviews yet
           </div>
           <div className="review-cards">
-            <div className="review-card">
-              <p>No reviews yet. Placeholder: reviews will appear here.</p>
-            </div>
+            <div className="review-card" />
             <div className="review-card" />
             <div className="review-card" />
           </div>

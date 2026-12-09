@@ -1,12 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  NOTIFY_SIZE_LABEL,
-  formatLaunch,
-  formatPrice,
-  type SizeRecord,
-} from "@/lib/sizes";
+import { FIT_NOTE, formatLaunch, formatPrice, type SizeRecord } from "@/lib/sizes";
 
 type Load = "loading" | "ready" | "error";
 
@@ -19,9 +14,9 @@ function todayString(): string {
   return new Date().toLocaleDateString("en-CA");
 }
 
-function statusLabel(size: SizeRecord): string {
-  if (size.stock_status === "low_stock") return "Low stock";
-  if (size.stock_status === "sold_out") return "Sold out";
+function statusWord(size: SizeRecord): string {
+  if (size.stock_status === "low_stock") return "low stock";
+  if (size.stock_status === "sold_out") return "sold out";
   return "";
 }
 
@@ -29,11 +24,11 @@ export default function Shop() {
   const [load, setLoad] = useState<Load>("loading");
   const [sizes, setSizes] = useState<SizeRecord[]>([]);
   const [selectedSku, setSelectedSku] = useState<string | null>(null);
+  const [notified, setNotified] = useState<string[]>([]);
   const [sheet, setSheet] = useState<"closed" | "form" | "done">("closed");
-  const [notified, setNotified] = useState(false);
   const [toast, setToast] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const notifyBtn = useRef<HTMLButtonElement>(null);
+  const buyBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +59,7 @@ export default function Shop() {
 
   const closeSheet = useCallback(() => {
     setSheet("closed");
-    notifyBtn.current?.focus();
+    buyBtn.current?.focus();
   }, []);
 
   useEffect(() => {
@@ -77,46 +72,63 @@ export default function Shop() {
   }, [sheet, closeSheet]);
 
   const selected = sizes.find((s) => s.sku === selectedSku) ?? null;
-  const notifySize = sizes.find((s) => s.size_label === NOTIFY_SIZE_LABEL);
   const first = sizes[0];
   const launched = first ? todayString() >= first.launch_date : false;
-  const allSold = load === "ready" && sizes.every((s) => s.stock_status === "sold_out");
 
-  // Buy bar text and button
+  // Buy bar: line 1, an optional note after the price, and what the button does.
   let line1 = "Loading sizes";
+  let note = "";
   let buyText = "Buy";
   let buyDisabled = true;
+  let action: "scroll" | "notify" | "buy" = "scroll";
   if (load === "error") {
     line1 = "Sizes unavailable";
   } else if (load === "ready") {
-    if (allSold) {
-      line1 = "Sold out";
-      buyText = "Sold out";
+    const comingText = `Coming ${formatLaunch(first.launch_date)}`;
+    if (!selected) {
+      line1 = "Select a size";
+      if (launched) buyDisabled = false;
+      else buyText = comingText;
     } else {
-      line1 = selected ? `Size ${selected.size_label}` : "Select a size";
-      if (!launched) {
-        buyText = `Coming ${formatLaunch(first.launch_date)}`;
+      line1 = `Size ${selected.size_label}`;
+      if (selected.stock_status === "sold_out") {
+        note = "Sold out";
+        if (notified.includes(selected.sku)) {
+          buyText = "We’ll email you";
+        } else {
+          buyText = "Notify me";
+          buyDisabled = false;
+          action = "notify";
+        }
       } else {
-        buyDisabled = false;
+        if (selected.stock_status === "low_stock") note = "Low stock";
+        if (launched) {
+          buyDisabled = false;
+          action = "buy";
+        } else {
+          buyText = comingText;
+        }
       }
     }
   }
 
   function onBuy() {
-    if (!selected) {
+    if (action === "notify") {
+      setSheet("form");
+    } else if (action === "buy") {
+      setToast(true);
+    } else {
       const el = document.getElementById("size-picker");
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      return;
     }
-    setToast(true);
   }
 
   return (
     <>
-      <section id="size-picker" className="sizes" aria-labelledby="size-h">
+      <section id="size-picker" className={`sizes${FIT_NOTE ? " has-fit" : ""}`} aria-labelledby="size-h">
         <h2 id="size-h">Select size</h2>
-        <p className="fit">Fit note placeholder: wording to be supplied.</p>
+        {FIT_NOTE && <p className="fit">{FIT_NOTE}</p>}
 
         {load === "loading" && (
           <div className="strip" aria-busy="true" aria-label="Loading sizes">
@@ -138,74 +150,36 @@ export default function Shop() {
         {load === "ready" && (
           <div className="strip" role="group" aria-labelledby="size-h">
             {sizes.map((s) => {
-              const soldOut = s.stock_status === "sold_out";
-              const label = statusLabel(s);
+              const word = statusWord(s);
               const isSelected = s.sku === selectedSku;
               return (
                 <button
                   key={s.sku}
                   type="button"
                   className={`size ${s.stock_status}${isSelected ? " selected" : ""}`}
-                  disabled={soldOut}
                   aria-pressed={isSelected}
-                  aria-label={`Men's ${s.size_us_men}, women's ${s.size_us_women}${label ? `, ${label.toLowerCase()}` : ""}`}
+                  aria-label={`Men's ${s.size_us_men} / women's ${s.size_us_women}${word ? `, ${word}` : ""}`}
                   onClick={() => setSelectedSku(s.sku)}
                 >
-                  <span>M {s.size_us_men}</span>
-                  <span>W {s.size_us_women}</span>
+                  {s.size_label}
                   {s.stock_status === "low_stock" && <i className="dot" aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
         )}
-
-        {/* Status words live here, not on the buttons. Always one 24px line. */}
-        <p className="status-line" aria-live="polite">
-          {selected?.stock_status === "low_stock" ? (
-            <span className="key">
-              <i className="dot" aria-hidden="true" /> Low stock: {selected.size_label}
-            </span>
-          ) : (
-            <>
-              <span className="key">
-                <i className="dot" aria-hidden="true" /> Low stock
-              </span>
-              <span className="key">
-                <i className="slash" aria-hidden="true" /> Sold out
-              </span>
-            </>
-          )}
-        </p>
-
-        <div className="notify">
-          {load === "loading" && <div className="skel notify-skel" />}
-          {load === "ready" && notified && (
-            <span>We&rsquo;ll email you about M {notifySize?.size_us_men}</span>
-          )}
-          {load === "ready" && !notified && notifySize?.stock_status === "sold_out" && (
-            <>
-              <span>{NOTIFY_SIZE_LABEL} sold out</span>
-              <button
-                type="button"
-                className="notify-link"
-                ref={notifyBtn}
-                onClick={() => setSheet("form")}
-              >
-                Notify me
-              </button>
-            </>
-          )}
-        </div>
       </section>
 
       {/* Buy bar: fixed to the bottom, always 80px tall */}
       <div className="buybar" role="region" aria-label="Buy">
         <div className="buy-info">
           <div className="l1">{line1}</div>
-          <div className="l2">{formatPrice(first?.price ?? 140)}</div>
+          <div className="l2">
+            <b>{formatPrice(first?.price ?? 140)}</b>
+            {note && <span className="note"> · {note}</span>}
+          </div>
         </div>
-        <button type="button" className="buy" disabled={buyDisabled} onClick={onBuy}>
+        <button type="button" className="buy" ref={buyBtn} disabled={buyDisabled} onClick={onBuy}>
           {buyText}
         </button>
       </div>
@@ -216,7 +190,7 @@ export default function Shop() {
         </div>
       )}
 
-      {sheet !== "closed" && (
+      {sheet !== "closed" && selected && (
         <div className="backdrop" onClick={closeSheet}>
           <div
             className="sheet"
@@ -229,12 +203,12 @@ export default function Shop() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  setNotified(true);
+                  setNotified((n) => [...n, selected.sku]);
                   setSheet("done");
                 }}
               >
                 <h2 id="notify-h">Notify me</h2>
-                <p>We&rsquo;ll email you if {NOTIFY_SIZE_LABEL} comes back in stock.</p>
+                <p>We&rsquo;ll email you if {selected.size_label} comes back in stock.</p>
                 <label htmlFor="notify-email">Email address</label>
                 <input id="notify-email" type="email" required autoComplete="email" autoFocus />
                 <button type="submit" className="sheet-btn">
@@ -245,7 +219,7 @@ export default function Shop() {
             ) : (
               <div>
                 <h2 id="notify-h">You&rsquo;re on the list</h2>
-                <p>We&rsquo;ll email you about {NOTIFY_SIZE_LABEL}.</p>
+                <p>We&rsquo;ll email you about {selected.size_label}.</p>
                 <button type="button" className="sheet-btn" onClick={closeSheet} autoFocus>
                   Close
                 </button>

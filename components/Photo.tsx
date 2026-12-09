@@ -1,7 +1,6 @@
 import Image from "next/image";
 
 interface PhotoProps {
-  label: string;
   alt: string;
   src?: string;
   priority?: boolean;
@@ -10,12 +9,12 @@ interface PhotoProps {
 /**
  * A square (1:1) photo box. It always has the placeholder color and its own
  * size, so nothing moves when the image arrives. No photos have been supplied
- * yet, so without `src` it shows a labelled placeholder.
+ * yet, so without `src` it is an empty placeholder-colored box.
  */
-export default function Photo({ label, alt, src, priority = false }: PhotoProps) {
+export default function Photo({ alt, src, priority = false }: PhotoProps) {
   return (
-    <div className="photo">
-      {src ? (
+    <div className="photo" role={src ? undefined : "img"} aria-label={src ? undefined : alt}>
+      {src && (
         <Image
           src={src}
           alt={alt}
@@ -25,8 +24,6 @@ export default function Photo({ label, alt, src, priority = false }: PhotoProps)
           loading={priority ? undefined : "lazy"}
           style={{ objectFit: "contain" }}
         />
-      ) : (
-        <span className="photo-label">{label}</span>
       )}
     </div>
   );

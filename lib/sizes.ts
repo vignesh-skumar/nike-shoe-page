@@ -17,9 +17,6 @@ export interface SizeRecord {
   launch_date: string;
 }
 
-/** The one sold out size that offers a "Notify me" link (see the page plan). */
-export const NOTIFY_SIZE_LABEL = "M 10 / W 11.5";
-
 export function formatPrice(price: number): string {
   return `$${price.toFixed(2)}`;
 }
@@ -31,3 +28,9 @@ export function formatLaunch(date: string): string {
     timeZone: "UTC",
   });
 }
+
+/**
+ * Fit note wording. None has been supplied, so nothing is shown. When this has
+ * text it appears under the "Select size" heading and adds 56px to that part.
+ */
+export const FIT_NOTE: string = "";

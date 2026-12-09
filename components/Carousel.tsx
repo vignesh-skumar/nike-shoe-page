@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import Photo from "./Photo";
 
 interface Slide {
-  label: string;
   alt: string;
   src?: string;
 }
@@ -30,12 +29,12 @@ export default function Carousel({ slides }: { slides: Slide[] }) {
         {slides.map((s, i) => (
           <div
             className="slide"
-            key={s.label}
+            key={s.alt}
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${slides.length}`}
           >
-            <Photo label={s.label} alt={s.alt} src={s.src} priority={i === 0} />
+            <Photo alt={s.alt} src={s.src} priority={i === 0} />
           </div>
         ))}
       </div>
