@@ -16,14 +16,14 @@ const SPECS = ["Cushioning", "Upper", "Outsole", "Weight and drop"];
 
 export default function Page() {
   return (
-    <main className="page">
+    <main className="mx-auto w-full max-w-[430px] bg-white">
       {/* 1. Photo carousel (375px at 375 wide; the first photo is the hero) and name block (152px) */}
       <Carousel slides={SLIDES} />
-      <section className="info" aria-label="Product">
-        <h1>{product.name}</h1>
-        <p className="colorway">{product.colorway}</p>
-        <p className="price">{formatPrice(product.price)}</p>
-        <a className="rating" href="#reviews">
+      <section className="h-[160px] p-4" aria-label="Product">
+        <h1 className="h-8 truncate text-2xl font-bold">{product.name}</h1>
+        <p className="h-6 truncate">{product.colorway}</p>
+        <p className="h-8 text-2xl font-bold">{formatPrice(product.price)}</p>
+        <a className="mt-2 flex h-8 items-center" href="#reviews">
           <span aria-hidden="true">☆☆☆☆☆</span>&nbsp;No reviews yet
         </a>
       </section>
@@ -32,14 +32,14 @@ export default function Page() {
       <Shop />
 
       {/* 3. Tech details (476px) */}
-      <section className="tech" aria-labelledby="tech-h">
-        <h2 id="tech-h">Tech details</h2>
-        <div className="specs">
+      <section className="h-[424px] p-4 shadow-[inset_0_1px_0_var(--color-line)]" aria-labelledby="tech-h">
+        <h2 id="tech-h" className="mb-3 h-7 truncate text-xl font-bold">Tech details</h2>
+        <div>
           {SPECS.map((title) => (
-            <div className="spec" key={title}>
-              <h3>{title}</h3>
-              <div className="bar" />
-              <div className="bar short" />
+            <div className="h-22 overflow-hidden py-2 shadow-[inset_0_-1px_0_var(--color-line)]" key={title}>
+              <h3 className="mb-2 h-6 font-bold">{title}</h3>
+              <div className="h-4 rounded-sm bg-ph" />
+              <div className="mt-2 h-4 w-3/5 rounded-sm bg-ph" />
             </div>
           ))}
         </div>
@@ -49,7 +49,7 @@ export default function Page() {
       <Reviews />
 
       {/* Keeps the fixed Buy bar from covering the end of the page (80px) */}
-      <div className="bar-spacer" />
+      <div className="h-[calc(80px_+_env(safe-area-inset-bottom,0px))]" />
     </main>
   );
 }

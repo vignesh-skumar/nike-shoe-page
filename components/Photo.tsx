@@ -4,16 +4,21 @@ interface PhotoProps {
   alt: string;
   src?: string;
   priority?: boolean;
+  className?: string;
 }
 
 /**
- * A square (1:1) photo box. It always has the placeholder color and its own
- * size, so nothing moves when the image arrives. No photos have been supplied
- * yet, so without `src` it is an empty placeholder-colored box.
+ * A photo box. It always has the placeholder color and its own size, so
+ * nothing moves when the image arrives. No photos have been supplied yet, so
+ * without `src` it is an empty placeholder-colored box.
  */
-export default function Photo({ alt, src, priority = false }: PhotoProps) {
+export default function Photo({ alt, src, priority = false, className = "aspect-square" }: PhotoProps) {
   return (
-    <div className="photo" role={src ? undefined : "img"} aria-label={src ? undefined : alt}>
+    <div
+      className={`relative bg-ph ${className}`}
+      role={src ? undefined : "img"}
+      aria-label={src ? undefined : alt}
+    >
       {src && (
         <Image
           src={src}
@@ -22,7 +27,7 @@ export default function Photo({ alt, src, priority = false }: PhotoProps) {
           sizes="(max-width: 430px) 100vw, 430px"
           priority={priority}
           loading={priority ? undefined : "lazy"}
-          style={{ objectFit: "contain" }}
+          className="object-contain"
         />
       )}
     </div>

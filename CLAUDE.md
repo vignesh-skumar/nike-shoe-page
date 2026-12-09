@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this folder is
 
-The Nike Pegasus 43 product page for a 375px-wide phone: a plan (`pegasus-43-page-plan.md`) and a Next.js app (App Router, TypeScript, plain CSS) that builds it. The plan is the spec, so change it first and then the code.
+The Nike Pegasus 43 product page for a 375px-wide phone: a plan (`pegasus-43-page-plan.md`) and a Next.js app (App Router, TypeScript, Tailwind CSS v4) that builds it. The plan is the spec, so change it first and then the code.
 
 ## Commands
 
@@ -16,7 +16,7 @@ The Nike Pegasus 43 product page for a 375px-wide phone: a plan (`pegasus-43-pag
 
 - `data/sizes.json` is a copy of the stock list. `lib/product.ts` reads the name, colorway, price and launch date from it once, and `/api/sizes` serves the sorted list.
 - `app/page.tsx` lays out the parts in plan order. `components/Carousel.tsx` is the swipeable photo box (hero first). `components/Shop.tsx` is the other client component: it holds the sideways-scrolling size strip, the fixed Buy bar and the Notify me sheet, because they share the chosen size.
-- Every part's height in `app/globals.css` is the number in the plan, with the sum written in a comment. The photo carousel is the exception: it is a 1:1 box, so its height follows the width (375px at 375 wide).
+- Styling is Tailwind utility classes in the components; `app/globals.css` only holds the theme colors and two small custom utilities. Every part's height is the number in the plan (for example `h-[424px]`). The photo carousel is the exception: it is a 1:1 box, so its height follows the width (375px at 375 wide).
 - No photos, ratings, reviews, tech specs or fit note exist yet, so those show as plain gray boxes.
 
 ## Where things live

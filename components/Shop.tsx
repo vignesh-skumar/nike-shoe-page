@@ -14,6 +14,19 @@ function todayString(): string {
   return new Date().toLocaleDateString("en-CA");
 }
 
+// Size button styles. Selected draws its border inside the same box, so nothing moves.
+const SIZE_BASE =
+  "relative flex h-12 w-31 flex-none cursor-pointer snap-start items-center justify-center rounded-lg border whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#1151ff]";
+
+function sizeLook(status: SizeRecord["stock_status"], selected: boolean): string {
+  const ring = selected ? "border-ink shadow-[inset_0_0_0_1px_#111]" : "";
+  if (status === "sold_out") {
+    // Looks disabled but can be chosen: the Buy button then becomes Notify me.
+    return `sold-out-line text-[#6f6f6f] ${selected ? ring : "border-[#e1e1e1] hover:border-ink"}`;
+  }
+  return `bg-white text-ink ${selected ? ring : "border-[#cfcfcf] hover:border-ink"}`;
+}
+
 function statusWord(size: SizeRecord): string {
   if (size.stock_status === "low_stock") return "low stock";
   if (size.stock_status === "sold_out") return "sold out";
@@ -126,29 +139,35 @@ export default function Shop() {
 
   return (
     <>
-      <section id="size-picker" className={`sizes${FIT_NOTE ? " has-fit" : ""}`} aria-labelledby="size-h">
-        <h2 id="size-h">Select size</h2>
-        {FIT_NOTE && <p className="fit">{FIT_NOTE}</p>}
+      <section
+        id="size-picker"
+        className={`p-4 shadow-[inset_0_1px_0_var(--color-line)] ${FIT_NOTE ? "h-[176px]" : "h-[120px]"}`}
+        aria-labelledby="size-h"
+      >
+        <h2 id="size-h" className={`h-7 truncate text-xl font-bold ${FIT_NOTE ? "mb-2" : "mb-3"}`}>
+          Select size
+        </h2>
+        {FIT_NOTE && <p className="mb-3 line-clamp-2 h-12">{FIT_NOTE}</p>}
 
         {load === "loading" && (
-          <div className="strip" aria-busy="true" aria-label="Loading sizes">
+          <div className="no-scrollbar -mx-4 flex h-12 snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4" aria-busy="true" aria-label="Loading sizes">
             {Array.from({ length: 26 }, (_, i) => (
-              <div className="skel size-skel" key={i} />
+              <div className="h-12 w-31 flex-none animate-pulse rounded-lg bg-ph motion-reduce:animate-none" key={i} />
             ))}
           </div>
         )}
 
         {load === "error" && (
-          <div className="strip-error" role="alert">
+          <div className="flex h-12 items-center justify-between gap-2 rounded-lg bg-ph pl-3" role="alert">
             <span>Sizes could not be loaded.</span>
-            <button type="button" className="retry" onClick={() => setAttempt((n) => n + 1)}>
+            <button type="button" className="h-12 min-w-12 cursor-pointer whitespace-nowrap px-4 font-bold underline" onClick={() => setAttempt((n) => n + 1)}>
               Try again
             </button>
           </div>
         )}
 
         {load === "ready" && (
-          <div className="strip" role="group" aria-labelledby="size-h">
+          <div className="no-scrollbar -mx-4 flex h-12 snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4" role="group" aria-labelledby="size-h">
             {sizes.map((s) => {
               const word = statusWord(s);
               const isSelected = s.sku === selectedSku;
@@ -156,13 +175,13 @@ export default function Shop() {
                 <button
                   key={s.sku}
                   type="button"
-                  className={`size ${s.stock_status}${isSelected ? " selected" : ""}`}
+                  className={`${SIZE_BASE} ${sizeLook(s.stock_status, isSelected)}`}
                   aria-pressed={isSelected}
                   aria-label={`Men's ${s.size_us_men} / women's ${s.size_us_women}${word ? `, ${word}` : ""}`}
                   onClick={() => setSelectedSku(s.sku)}
                 >
                   {s.size_label}
-                  {s.stock_status === "low_stock" && <i className="dot" aria-hidden="true" />}
+                  {s.stock_status === "low_stock" && <i className="absolute top-1.5 right-1.5 size-2 rounded-full bg-low" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -171,29 +190,33 @@ export default function Shop() {
       </section>
 
       {/* Buy bar: fixed to the bottom, always 80px tall */}
-      <div className="buybar" role="region" aria-label="Buy">
-        <div className="buy-info">
-          <div className="l1">{line1}</div>
-          <div className="l2">
-            <b>{formatPrice(first?.price ?? 140)}</b>
-            {note && <span className="note"> · {note}</span>}
+      <div
+        className="fixed bottom-0 left-1/2 z-10 flex h-[calc(80px_+_env(safe-area-inset-bottom,0px))] w-full max-w-[430px] -translate-x-1/2 items-start gap-3 border-t border-line bg-white px-4 pt-3 pb-[env(safe-area-inset-bottom,0px)]"
+        role="region"
+        aria-label="Buy"
+      >
+        <div className="flex h-14 min-w-0 flex-1 flex-col justify-center">
+          <div className="h-6 truncate font-bold">{line1}</div>
+          <div className="h-6 truncate">
+            <b className="text-[18px] font-bold">{formatPrice(first?.price ?? 140)}</b>
+            {note && <span className="text-muted"> · {note}</span>}
           </div>
         </div>
-        <button type="button" className="buy" ref={buyBtn} disabled={buyDisabled} onClick={onBuy}>
+        <button type="button" className="h-14 w-40 flex-none cursor-pointer rounded-full bg-ink font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1151ff] disabled:cursor-not-allowed disabled:bg-line disabled:text-[#6f6f6f]" ref={buyBtn} disabled={buyDisabled} onClick={onBuy}>
           {buyText}
         </button>
       </div>
 
       {toast && (
-        <div className="toast" role="status">
+        <div className="fixed bottom-[calc(88px_+_env(safe-area-inset-bottom,0px))] left-1/2 z-[15] -translate-x-1/2 rounded-lg bg-ink px-4 py-3 text-white" role="status">
           Demo only: nothing was bought.
         </div>
       )}
 
       {sheet !== "closed" && selected && (
-        <div className="backdrop" onClick={closeSheet}>
+        <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/50" onClick={closeSheet}>
           <div
-            className="sheet"
+            className="w-full max-w-[430px] rounded-t-2xl bg-white px-4 pt-6 pb-[calc(24px_+_env(safe-area-inset-bottom,0px))]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="notify-h"
@@ -207,23 +230,23 @@ export default function Shop() {
                   setSheet("done");
                 }}
               >
-                <h2 id="notify-h">Notify me</h2>
+                <h2 id="notify-h" className="mb-2 text-xl font-bold">Notify me</h2>
                 <p>We&rsquo;ll email you if {selected.size_label} comes back in stock.</p>
-                <label htmlFor="notify-email">Email address</label>
-                <input id="notify-email" type="email" required autoComplete="email" autoFocus />
-                <button type="submit" className="sheet-btn">
+                <label htmlFor="notify-email" className="mt-4 block font-bold">Email address</label>
+                <input className="mt-1 block h-12 w-full rounded-lg border border-[#767676] px-3 text-base" id="notify-email" type="email" required autoComplete="email" autoFocus />
+                <button type="submit" className="mt-4 h-14 w-full cursor-pointer rounded-full bg-ink font-bold text-white">
                   Notify me
                 </button>
-                <p className="demo">Demo only: your email is not saved or sent.</p>
+                <p className="mt-3 text-muted">Demo only: your email is not saved or sent.</p>
               </form>
             ) : (
               <div>
-                <h2 id="notify-h">You&rsquo;re on the list</h2>
+                <h2 id="notify-h" className="mb-2 text-xl font-bold">You&rsquo;re on the list</h2>
                 <p>We&rsquo;ll email you about {selected.size_label}.</p>
-                <button type="button" className="sheet-btn" onClick={closeSheet} autoFocus>
+                <button type="button" className="mt-4 h-14 w-full cursor-pointer rounded-full bg-ink font-bold text-white" onClick={closeSheet} autoFocus>
                   Close
                 </button>
-                <p className="demo">Demo only: your email is not saved or sent.</p>
+                <p className="mt-3 text-muted">Demo only: your email is not saved or sent.</p>
               </div>
             )}
           </div>
