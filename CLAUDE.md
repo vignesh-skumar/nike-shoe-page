@@ -17,7 +17,7 @@ The Nike Pegasus 43 product page for a 375px-wide phone: a plan (`pegasus-43-pag
 - `data/sizes.json` is a copy of the stock list. `lib/product.ts` reads the name, colorway, price and launch date from it once, and `/api/sizes` serves the sorted list.
 - `app/page.tsx` lays out the parts in plan order. `components/Carousel.tsx` is the swipeable photo box (hero first). `components/Shop.tsx` is the other client component: it holds the sideways-scrolling size strip, the fixed Buy bar and the Notify me sheet, because they share the chosen size.
 - Every part's height in `app/globals.css` is the number in the plan, with the sum written in a comment. The photo carousel is the exception: it is a 1:1 box, so its height follows the width (375px at 375 wide).
-- No photos, ratings, reviews, tech specs or fit note exist yet, so those are labelled placeholders.
+- No photos, ratings, reviews, tech specs or fit note exist yet, so those show as plain gray boxes.
 
 ## Where things live
 
@@ -34,13 +34,13 @@ The copies do not sync. After editing the markdown, say that the Word file and G
 - Every part has a set pixel height, a description of what the shopper sees, and a loading state, so late content moves nothing.
 - The hero photo has a fixed aspect ratio, a placeholder color and the highest loading priority. The other carousel photos load as the shopper swipes.
 - Body text is at least 16px.
-- Size buttons are at least 48 × 48px with 8px gaps, in one row that scrolls sideways.
-- Sold out sizes keep the same size and space and look clearly disabled. Low stock sizes stay tappable. Buttons carry no status words: low stock is an orange dot, sold out is a crossed-out button, and the words are in the status line under the strip.
+- Size buttons are at least 48 × 48px with 8px gaps, in one row that scrolls sideways, each labelled like "M 8 / W 9.5".
+- Sold out sizes keep the same size and look clearly disabled, but can be chosen: the Buy button then becomes "Notify me". Low stock sizes stay tappable. Buttons carry no status words: low stock is an orange dot and sold out is a crossed-out button.
 - The Buy bar shows the chosen size before purchase.
 - Selecting a size moves nothing.
 - The plan ends with a table of part heights and the total.
-- The sold out M 10 / W 11.5 has a "Notify me" link, and the fit note sits next to the size grid.
+- No placeholder sentences on the page. The fit note sits under the "Select size" heading once wording exists (`FIT_NOTE` in `lib/sizes.ts`); until then nothing shows.
 
 ## Changing a height
 
-The same numbers appear in several places. Update all of them: the CSS, the part's heading, its row table, the "Height check" table (including every running total after that part), and the safe-area total written below that table. The total is now 2131px.
+The same numbers appear in several places. Update all of them: the CSS, the part's heading, its row table, the "Height check" table (including every running total after that part), and the safe-area total written below that table. The total is now 1815px.
