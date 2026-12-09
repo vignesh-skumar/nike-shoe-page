@@ -119,7 +119,7 @@ export default function Shop() {
         <p className="fit">Fit note placeholder: wording to be supplied.</p>
 
         {load === "loading" && (
-          <div className="grid" aria-busy="true" aria-label="Loading sizes">
+          <div className="strip" aria-busy="true" aria-label="Loading sizes">
             {Array.from({ length: 26 }, (_, i) => (
               <div className="skel size-skel" key={i} />
             ))}
@@ -127,8 +127,8 @@ export default function Shop() {
         )}
 
         {load === "error" && (
-          <div className="grid-error" role="alert">
-            <p>Sizes could not be loaded.</p>
+          <div className="strip-error" role="alert">
+            <span>Sizes could not be loaded.</span>
             <button type="button" className="retry" onClick={() => setAttempt((n) => n + 1)}>
               Try again
             </button>
@@ -136,7 +136,7 @@ export default function Shop() {
         )}
 
         {load === "ready" && (
-          <div className="grid" role="group" aria-labelledby="size-h">
+          <div className="strip" role="group" aria-labelledby="size-h">
             {sizes.map((s) => {
               const soldOut = s.stock_status === "sold_out";
               const label = statusLabel(s);
@@ -153,12 +153,30 @@ export default function Shop() {
                 >
                   <span>M {s.size_us_men}</span>
                   <span>W {s.size_us_women}</span>
-                  <span className="status">{label}</span>
+                  {s.stock_status === "low_stock" && <i className="dot" aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
         )}
+
+        {/* Status words live here, not on the buttons. Always one 24px line. */}
+        <p className="status-line" aria-live="polite">
+          {selected?.stock_status === "low_stock" ? (
+            <span className="key">
+              <i className="dot" aria-hidden="true" /> Low stock: {selected.size_label}
+            </span>
+          ) : (
+            <>
+              <span className="key">
+                <i className="dot" aria-hidden="true" /> Low stock
+              </span>
+              <span className="key">
+                <i className="slash" aria-hidden="true" /> Sold out
+              </span>
+            </>
+          )}
+        </p>
 
         <div className="notify">
           {load === "loading" && <div className="skel notify-skel" />}
