@@ -22,14 +22,14 @@ export default function Page() {
       <section className="h-[160px] p-4" aria-label="Product">
         <h1 className="h-8 truncate text-2xl font-bold">{product.name}</h1>
         <p className="h-6 truncate">{product.colorway}</p>
-        <p className="h-8 text-2xl font-bold">{formatPrice(product.price)}</p>
+        <p className="h-8 text-2xl font-bold" data-testid="price">{formatPrice(product.price)}</p>
         <a className="mt-2 flex h-8 items-center" href="#reviews">
           <span aria-hidden="true">☆☆☆☆☆</span>&nbsp;No reviews yet
         </a>
       </section>
 
       {/* 2. Size picker (700px) and fixed Buy bar */}
-      <Shop />
+      <Shop launchDate={product.launchDate} price={product.price} />
 
       {/* 3. Tech details (476px) */}
       <section className="h-[424px] p-4 shadow-[inset_0_1px_0_var(--color-line)]" aria-labelledby="tech-h">

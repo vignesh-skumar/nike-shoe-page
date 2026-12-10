@@ -34,7 +34,7 @@ export default function Carousel({ slides }: { slides: Slide[] }) {
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${slides.length}`}
           >
-            <Photo alt={s.alt} src={s.src} priority={i === 0} className="h-full" />
+            <Photo alt={s.alt} src={s.src} priority={i === 0} className="h-full" testId={i === 0 ? "main-photo" : undefined} />
           </div>
         ))}
       </div>

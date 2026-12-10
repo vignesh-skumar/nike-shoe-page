@@ -5,6 +5,7 @@ interface PhotoProps {
   src?: string;
   priority?: boolean;
   className?: string;
+  testId?: string;
 }
 
 /**
@@ -12,10 +13,11 @@ interface PhotoProps {
  * nothing moves when the image arrives. No photos have been supplied yet, so
  * without `src` it is an empty placeholder-colored box.
  */
-export default function Photo({ alt, src, priority = false, className = "aspect-square" }: PhotoProps) {
+export default function Photo({ alt, src, priority = false, className = "aspect-square", testId }: PhotoProps) {
   return (
     <div
       className={`relative bg-ph ${className}`}
+      data-testid={testId}
       role={src ? undefined : "img"}
       aria-label={src ? undefined : alt}
     >

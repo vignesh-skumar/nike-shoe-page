@@ -33,7 +33,7 @@ function statusWord(size: SizeRecord): string {
   return "";
 }
 
-export default function Shop() {
+export default function Shop({ launchDate, price }: { launchDate: string; price: number }) {
   const [load, setLoad] = useState<Load>("loading");
   const [sizes, setSizes] = useState<SizeRecord[]>([]);
   const [selectedSku, setSelectedSku] = useState<string | null>(null);
@@ -86,7 +86,8 @@ export default function Shop() {
 
   const selected = sizes.find((s) => s.sku === selectedSku) ?? null;
   const first = sizes[0];
-  const launched = first ? todayString() >= first.launch_date : false;
+  const launched = first ? todayString() >= launchDate : false;
+  const comingText = `Coming ${formatLaunch(launchDate)}`;
 
   // Buy bar: line 1, an optional note after the price, and what the button does.
   let line1 = "Loading sizes";
@@ -97,7 +98,6 @@ export default function Shop() {
   if (load === "error") {
     line1 = "Sizes unavailable";
   } else if (load === "ready") {
-    const comingText = `Coming ${formatLaunch(first.launch_date)}`;
     if (!selected) {
       line1 = "Select a size";
       if (launched) buyDisabled = false;
@@ -149,44 +149,48 @@ export default function Shop() {
         </h2>
         {FIT_NOTE && <p className="mb-3 line-clamp-2 h-12">{FIT_NOTE}</p>}
 
-        {load === "loading" && (
-          <div className="no-scrollbar -mx-4 flex h-12 snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4" aria-busy="true" aria-label="Loading sizes">
-            {Array.from({ length: 26 }, (_, i) => (
-              <div className="h-12 w-31 flex-none animate-pulse rounded-lg bg-ph motion-reduce:animate-none" key={i} />
-            ))}
-          </div>
-        )}
+        {/* The speed check tracks this wrapper's top edge: it exists from first paint, at a fixed 48px. */}
+        <div data-testid="size-grid" className="h-12">
+          {load === "loading" && (
+            <div className="no-scrollbar -mx-4 flex h-12 snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4" aria-busy="true" aria-label="Loading sizes">
+              {Array.from({ length: 26 }, (_, i) => (
+                <div className="h-12 w-31 flex-none animate-pulse rounded-lg bg-ph motion-reduce:animate-none" key={i} />
+              ))}
+            </div>
+          )}
 
-        {load === "error" && (
-          <div className="flex h-12 items-center justify-between gap-2 rounded-lg bg-ph pl-3" role="alert">
-            <span>Sizes could not be loaded.</span>
-            <button type="button" className="h-12 min-w-12 cursor-pointer whitespace-nowrap px-4 font-bold underline" onClick={() => setAttempt((n) => n + 1)}>
-              Try again
-            </button>
-          </div>
-        )}
+          {load === "error" && (
+            <div className="flex h-12 items-center justify-between gap-2 rounded-lg bg-ph pl-3" role="alert">
+              <span>Sizes could not be loaded.</span>
+              <button type="button" className="h-12 min-w-12 cursor-pointer whitespace-nowrap px-4 font-bold underline" onClick={() => setAttempt((n) => n + 1)}>
+                Try again
+              </button>
+            </div>
+          )}
 
-        {load === "ready" && (
-          <div className="no-scrollbar -mx-4 flex h-12 snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4" role="group" aria-labelledby="size-h">
-            {sizes.map((s) => {
-              const word = statusWord(s);
-              const isSelected = s.sku === selectedSku;
-              return (
-                <button
-                  key={s.sku}
-                  type="button"
-                  className={`${SIZE_BASE} ${sizeLook(s.stock_status, isSelected)}`}
+          {load === "ready" && (
+            <div className="no-scrollbar -mx-4 flex h-12 snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4" role="group" aria-labelledby="size-h">
+              {sizes.map((s) => {
+                const word = statusWord(s);
+                const isSelected = s.sku === selectedSku;
+                return (
+                  <button
+                    key={s.sku}
+                    type="button"
+                    className={`${SIZE_BASE} ${sizeLook(s.stock_status, isSelected)}`}
+                    data-testid={s.stock_status === "sold_out" ? "size-button-sold-out" : "size-button"}
                   aria-pressed={isSelected}
-                  aria-label={`Men's ${s.size_us_men} / women's ${s.size_us_women}${word ? `, ${word}` : ""}`}
-                  onClick={() => setSelectedSku(s.sku)}
-                >
-                  {s.size_label}
-                  {s.stock_status === "low_stock" && <i className="absolute top-1.5 right-1.5 size-2 rounded-full bg-low" aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
+                    aria-label={`Men's ${s.size_us_men} / women's ${s.size_us_women}${word ? `, ${word}` : ""}`}
+                    onClick={() => setSelectedSku(s.sku)}
+                  >
+                    {s.size_label}
+                    {s.stock_status === "low_stock" && <i className="absolute top-1.5 right-1.5 size-2 rounded-full bg-low" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Buy bar: fixed to the bottom, always 80px tall */}
@@ -198,14 +202,22 @@ export default function Shop() {
         <div className="flex h-14 min-w-0 flex-1 flex-col justify-center">
           <div className="h-6 truncate font-bold">{line1}</div>
           <div className="h-6 truncate">
-            <b className="text-[18px] font-bold">{formatPrice(first?.price ?? 140)}</b>
+            <b className="text-[18px] font-bold">{formatPrice(price)}</b>
             {note && (
               <span className={note === "Low stock" ? "text-low" : "text-muted"}> · {note}</span>
             )}
           </div>
         </div>
         <button type="button" className="h-14 w-40 flex-none cursor-pointer rounded-full bg-ink font-bold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1151ff] disabled:cursor-not-allowed disabled:bg-line disabled:text-[#6f6f6f]" ref={buyBtn} disabled={buyDisabled} onClick={onBuy}>
-          {buyText}
+          {/* Every label sits in the same grid cell; only the current one is visible.
+              The words swap without the text moving, so the bar never shifts. */}
+          <span className="grid">
+            {["Buy", comingText, "Notify me", "We\u2019ll email you"].map((label) => (
+              <span key={label} className={`[grid-area:1/1] ${label === buyText ? "" : "invisible"}`}>
+                {label}
+              </span>
+            ))}
+          </span>
         </button>
       </div>
 

@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
  * supplied, so once near it shows the empty state. Both states fill the same
  * 756px box.
  */
+const PULSE = "animate-pulse bg-ph motion-reduce:animate-none";
+
 export default function Reviews() {
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
@@ -30,29 +32,20 @@ export default function Reviews() {
   return (
     <section id="reviews" ref={ref} className="h-[656px] p-4 shadow-[inset_0_1px_0_var(--color-line)]" aria-labelledby="reviews-h">
       <h2 id="reviews-h" className="mb-3 h-7 truncate text-xl font-bold">Reviews</h2>
-      {near ? (
-        <>
-          <div className="mb-3 flex h-8 items-center gap-2">
+      {/* The same elements in both states: only their fill and text change, so nothing shifts. */}
+      <div className={`mb-3 flex h-8 items-center gap-2 rounded-lg ${near ? "" : PULSE}`}>
+        {near && (
+          <>
             <span aria-hidden="true">☆☆☆☆☆</span> No reviews yet
-          </div>
-          <div className="mb-3 grid auto-rows-[152px] gap-3">
-            <div className="rounded-lg bg-ph" />
-            <div className="rounded-lg bg-ph" />
-            <div className="rounded-lg bg-ph" />
-          </div>
-          <div className="h-12" aria-hidden="true" />
-        </>
-      ) : (
-        <>
-          <div className="mb-3 h-8 animate-pulse rounded-lg bg-ph motion-reduce:animate-none" />
-          <div className="mb-3 grid auto-rows-[152px] gap-3">
-            <div className="animate-pulse rounded-lg bg-ph motion-reduce:animate-none" />
-            <div className="animate-pulse rounded-lg bg-ph motion-reduce:animate-none" />
-            <div className="animate-pulse rounded-lg bg-ph motion-reduce:animate-none" />
-          </div>
-          <div className="h-12 animate-pulse rounded-lg bg-ph motion-reduce:animate-none" />
-        </>
-      )}
+          </>
+        )}
+      </div>
+      <div className="mb-3 grid auto-rows-[152px] gap-3">
+        <div className={`rounded-lg bg-ph ${near ? "" : PULSE}`} />
+        <div className={`rounded-lg bg-ph ${near ? "" : PULSE}`} />
+        <div className={`rounded-lg bg-ph ${near ? "" : PULSE}`} />
+      </div>
+      <div className={`h-12 rounded-lg ${near ? "" : PULSE}`} aria-hidden="true" />
     </section>
   );
 }
