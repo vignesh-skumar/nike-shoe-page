@@ -10,6 +10,7 @@ The Nike Pegasus 43 product page for a 375px-wide phone: a plan (`pegasus-43-pag
 
 - `npm install`, then `npm run dev` serves http://localhost:3000. `.claude/launch.json` starts the same server for the app's preview.
 - `npm run build` makes a production build and `npm run typecheck` runs TypeScript. There is no linter or test suite.
+- Speed check: `npm run build && npm start`, then `npm run lighthouse` runs Lighthouse with the Web Platform Slow 4G Mobile Check Profile settings (`lighthouse.config.cjs`). `speed-budget.json` holds the three limits the launch check reads; it must keep exactly those keys, with values equal to or stricter than the profile's. The check finds five elements by `data-testid`: `size-grid`, `size-button`, `size-button-sold-out`, `main-photo` and `price`. Keep them.
 - Development only: `/?delay=2500` slows the size list to show loading, `/?fail=1` forces the error state, and `/?now=2026-12-11` tests the page after launch.
 
 ## How the code maps to the plan

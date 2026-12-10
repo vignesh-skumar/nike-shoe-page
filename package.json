@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lighthouse": "lighthouse http://localhost:3000 --config-path=./lighthouse.config.cjs --chrome-flags=--headless=new --output=json --output=html --output-path=./lighthouse/report"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -20,6 +21,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "lighthouse": "^13.8.0",
     "typescript": "^7.0.2"
   }
 }
